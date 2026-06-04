@@ -1,36 +1,83 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SpendWise 💸
 
-## Getting Started
+A mobile-first daily expense tracker. Track expenses, salary credits, and UPI spends with a beautiful dashboard.
 
-First, run the development server:
+## Features
+
+- 📊 Dashboard with monthly summary, bar chart (daily spend), pie chart (by category)
+- 💰 Income / Salary tracking
+- 📱 UPI spend tracking (GPay, PhonePe, Paytm, etc.)
+- 📋 Transaction history with search, filters, swipe-to-delete
+- 🔐 Google OAuth login
+- 📲 PWA — installable on Android/iOS
+- 🇮🇳 Indian Rupee (₹) formatting
+
+---
+
+## Local Development
+
+### 1. Clone & install
+
+```bash
+git clone <repo>
+cd dailyexpense
+npm install
+```
+
+### 2. Configure environment
+
+```bash
+cp .env.example .env
+```
+
+Fill in `.env`:
+
+| Variable | Where to get |
+|---|---|
+| `DATABASE_URL` | [neon.tech](https://neon.tech) → create project → copy connection string |
+| `NEXTAUTH_SECRET` | Run `openssl rand -base64 32` |
+| `GOOGLE_CLIENT_ID` | Google Cloud Console → APIs & Services → Credentials |
+| `GOOGLE_CLIENT_SECRET` | Same as above |
+
+> For Google OAuth, add `http://localhost:3000/api/auth/callback/google` as an authorized redirect URI.
+
+### 3. Migrate database
+
+```bash
+npm run db:migrate
+```
+
+### 4. Run dev server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploy to Vercel
 
-## Learn More
+1. Go to [neon.tech](https://neon.tech) and create a free project, copy the connection string
+2. Push code to GitHub and import repo in Vercel
+3. Add environment variables in Vercel project settings:
+   - `DATABASE_URL`
+   - `NEXTAUTH_SECRET` (run `openssl rand -base64 32`)
+   - `NEXTAUTH_URL` = `https://your-app.vercel.app`
+   - `GOOGLE_CLIENT_ID`
+   - `GOOGLE_CLIENT_SECRET`
+4. In Google Cloud Console, add `https://your-app.vercel.app/api/auth/callback/google` as authorized redirect URI
+5. Deploy — the build script auto-runs `prisma migrate deploy`
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Tech Stack
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Framework:** Next.js 15 (App Router)
+- **Database:** PostgreSQL via Neon
+- **ORM:** Prisma
+- **Auth:** NextAuth v5 + Google OAuth
+- **UI:** Tailwind CSS + shadcn/ui
+- **Charts:** Recharts
+- **Hosting:** Vercel
