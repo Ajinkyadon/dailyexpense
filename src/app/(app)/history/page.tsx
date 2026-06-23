@@ -5,13 +5,7 @@ import { formatCurrency, formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
 import { PAYMENT_METHODS, UPI_APPS } from "@/lib/constants";
-
-interface Category {
-  id: string;
-  name: string;
-  icon: string;
-  color: string;
-}
+import { NewCategoryModal, type Category } from "@/components/NewCategoryModal";
 
 interface Transaction {
   id: string;
@@ -45,11 +39,13 @@ function EditSheet({
   categories,
   onClose,
   onSaved,
+  onCategoryCreated,
 }: {
   tx: Transaction;
   categories: Category[];
   onClose: () => void;
   onSaved: (updated: Transaction) => void;
+  onCategoryCreated: (c: Category) => void;
 }) {
   const [type, setType] = useState(tx.type);
   const [amount, setAmount] = useState(String(tx.amount));
@@ -59,6 +55,7 @@ function EditSheet({
   const [paymentMethod, setPaymentMethod] = useState(tx.paymentMethod);
   const [upiId, setUpiId] = useState(tx.upiId ?? "");
   const [saving, setSaving] = useState(false);
+  const [showNewCategory, setShowNewCategory] = useState(false);
 
   const handleNumberClick = (val: string) => {
     if (val === "⌫") return setAmount((a) => a.slice(0, -1));
@@ -141,7 +138,15 @@ function EditSheet({
 
         {/* Category scroll */}
         <div className="px-4 mb-2">
-          <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-2">Category</p>
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Category</p>
+            <button
+              onClick={() => setShowNewCategory(true)}
+              className="flex items-center gap-1 text-[10px] font-semibold text-indigo-500 bg-indigo-50 px-2 py-1 rounded-full"
+            >
+              <span>+</span> New
+            </button>
+          </div>
           <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
             {categories.map((c) => (
               <button
@@ -158,6 +163,17 @@ function EditSheet({
             ))}
           </div>
         </div>
+
+        {showNewCategory && (
+          <NewCategoryModal
+            onClose={() => setShowNewCategory(false)}
+            onCreated={(c) => {
+              onCategoryCreated(c);
+              setCategoryId(c.id);
+              setShowNewCategory(false);
+            }}
+          />
+        )}
 
         {/* Payment / UPI */}
         <div className="px-4 mb-3">
@@ -420,6 +436,7 @@ export default function HistoryPage() {
           categories={categories}
           onClose={() => setEditTx(null)}
           onSaved={handleSaved}
+          onCategoryCreated={(c) => setCategories((prev) => [...prev, c])}
         />
       )}
     </div>

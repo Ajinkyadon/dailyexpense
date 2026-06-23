@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_CATEGORIES } from "@/lib/constants";
@@ -24,4 +24,20 @@ export async function GET() {
   }
 
   return NextResponse.json(categories);
+}
+
+export async function POST(req: NextRequest) {
+  const session = await auth();
+  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const { name, icon, color } = await req.json();
+  if (!name || !icon || !color) {
+    return NextResponse.json({ error: "name, icon, and color are required" }, { status: 400 });
+  }
+
+  const category = await prisma.category.create({
+    data: { name: name.trim(), icon, color, userId: session.user.id, isDefault: false },
+  });
+
+  return NextResponse.json(category, { status: 201 });
 }

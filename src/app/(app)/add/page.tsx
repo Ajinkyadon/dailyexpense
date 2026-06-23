@@ -5,13 +5,7 @@ import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { cn } from "@/lib/utils";
 import { PAYMENT_METHODS, UPI_APPS } from "@/lib/constants";
-
-interface Category {
-  id: string;
-  name: string;
-  icon: string;
-  color: string;
-}
+import { NewCategoryModal, type Category } from "@/components/NewCategoryModal";
 
 const TYPES = [
   { value: "EXPENSE", label: "Expense", accent: "bg-rose-500" },
@@ -32,6 +26,7 @@ export default function AddTransactionPage() {
   const [upiId, setUpiId] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
   const [saving, setSaving] = useState(false);
+  const [showNewCategory, setShowNewCategory] = useState(false);
 
   useEffect(() => {
     fetch("/api/categories").then((r) => r.json()).then(setCategories);
@@ -68,6 +63,12 @@ export default function AddTransactionPage() {
     }
   };
 
+  const handleCategoryCreated = (c: Category) => {
+    setCategories((prev) => [...prev, c]);
+    setCategoryId(c.id);
+    setShowNewCategory(false);
+  };
+
   const activeType = TYPES.find((t) => t.value === type)!;
 
   return (
@@ -102,7 +103,15 @@ export default function AddTransactionPage() {
 
       {/* ── Category horizontal scroll ── */}
       <div className="px-4 mb-2">
-        <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-2">Category</p>
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Category</p>
+          <button
+            onClick={() => setShowNewCategory(true)}
+            className="flex items-center gap-1 text-[10px] font-semibold text-indigo-500 bg-indigo-50 px-2 py-1 rounded-full"
+          >
+            <span>+</span> New
+          </button>
+        </div>
         <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
           {categories.map((c) => (
             <button
@@ -203,6 +212,13 @@ export default function AddTransactionPage() {
           ) : `Save ${activeType.label}`}
         </button>
       </div>
+
+      {showNewCategory && (
+        <NewCategoryModal
+          onClose={() => setShowNewCategory(false)}
+          onCreated={handleCategoryCreated}
+        />
+      )}
 
     </div>
   );
