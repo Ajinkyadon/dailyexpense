@@ -274,6 +274,7 @@ export default function HistoryPage() {
   const [loading, setLoading] = useState(true);
   const [swipedId, setSwipedId] = useState<string | null>(null);
   const [editTx, setEditTx] = useState<Transaction | null>(null);
+  const [deleteTx, setDeleteTx] = useState<Transaction | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
 
   useEffect(() => {
@@ -295,14 +296,15 @@ export default function HistoryPage() {
     !search || [t.description, t.category?.name].some((v) => v?.toLowerCase().includes(search.toLowerCase()))
   );
 
-  const handleDelete = async (id: string) => {
+  const handleDeleteConfirm = async (id: string) => {
     try {
       await fetch(`/api/transactions/${id}`, { method: "DELETE" });
       setTransactions((prev) => prev.filter((t) => t.id !== id));
-      toast.success("Deleted");
+      toast.success("Moved to trash");
     } catch {
       toast.error("Failed to delete");
     }
+    setDeleteTx(null);
     setSwipedId(null);
   };
 
@@ -376,10 +378,10 @@ export default function HistoryPage() {
               {/* Delete action */}
               <div className="absolute inset-y-0 right-0 flex items-center">
                 <button
-                  onClick={() => handleDelete(t.id)}
+                  onClick={() => { setDeleteTx(t); setSwipedId(null); }}
                   className="h-full w-20 bg-red-500 text-white text-xs font-semibold flex items-center justify-center rounded-r-2xl"
                 >
-                  Delete
+                  🗑️ Delete
                 </button>
               </div>
 
@@ -438,6 +440,44 @@ export default function HistoryPage() {
           onSaved={handleSaved}
           onCategoryCreated={(c) => setCategories((prev) => [...prev, c])}
         />
+      )}
+
+      {/* Delete confirmation sheet */}
+      {deleteTx && (
+        <>
+          <div className="fixed inset-0 bg-black/40 z-40" onClick={() => setDeleteTx(null)} />
+          <div className="fixed bottom-0 left-0 right-0 z-50 bg-white rounded-t-3xl max-w-md mx-auto pb-8">
+            <div className="flex justify-center pt-3 pb-4">
+              <div className="w-10 h-1 bg-gray-200 rounded-full" />
+            </div>
+            <div className="px-4 pb-4 text-center">
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3"
+                style={{ backgroundColor: deleteTx.category?.color ? `${deleteTx.category.color}20` : "#f3f4f6" }}>
+                {deleteTx.category?.icon || (deleteTx.type === "INCOME" ? "💰" : deleteTx.type === "UPI" ? "📱" : "💸")}
+              </div>
+              <p className="font-bold text-gray-900 text-base">
+                {deleteTx.description || deleteTx.category?.name || deleteTx.type}
+              </p>
+              <p className="text-2xl font-bold mt-1 mb-1 text-gray-800">
+                {deleteTx.type === "INCOME" ? "+" : "-"}{formatCurrency(deleteTx.amount)}
+              </p>
+              <p className="text-xs text-gray-400 mb-6">{formatDate(deleteTx.date)} · {deleteTx.paymentMethod}</p>
+              <p className="text-sm text-gray-500 mb-6">This will move the transaction to trash. You can restore it later.</p>
+              <button
+                onClick={() => handleDeleteConfirm(deleteTx.id)}
+                className="w-full py-3.5 rounded-2xl font-bold text-white bg-red-500 active:scale-95 transition-all mb-3"
+              >
+                Move to Trash
+              </button>
+              <button
+                onClick={() => setDeleteTx(null)}
+                className="w-full py-3.5 rounded-2xl font-bold text-gray-600 bg-gray-100 active:scale-95 transition-all"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </>
       )}
     </div>
   );

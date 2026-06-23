@@ -1,5 +1,6 @@
 import { auth, signOut } from "@/lib/auth";
 import Image from "next/image";
+import Link from "next/link";
 
 export default async function ProfilePage() {
   const session = await auth();
@@ -27,9 +28,9 @@ export default async function ProfilePage() {
       {/* Menu items */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 divide-y divide-gray-50">
         {[
-          { icon: "📊", label: "Monthly Reports", desc: "View detailed analytics" },
-          { icon: "🔔", label: "Notifications", desc: "Manage alerts" },
-          { icon: "🔒", label: "Privacy", desc: "Data & security" },
+          { icon: "📊", label: "Monthly Reports", desc: "View detailed analytics", href: null },
+          { icon: "🔔", label: "Notifications", desc: "Manage alerts", href: null },
+          { icon: "🔒", label: "Privacy", desc: "Data & security", href: null },
         ].map((item) => (
           <button key={item.label} className="w-full flex items-center gap-4 px-4 py-4 text-left active:bg-gray-50">
             <span className="text-2xl">{item.icon}</span>
@@ -40,6 +41,14 @@ export default async function ProfilePage() {
             <span className="text-gray-300">›</span>
           </button>
         ))}
+        <Link href="/trash" className="w-full flex items-center gap-4 px-4 py-4 active:bg-gray-50">
+          <span className="text-2xl">🗑️</span>
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-gray-800">Trash</p>
+            <p className="text-xs text-gray-400">View & restore deleted transactions</p>
+          </div>
+          <span className="text-gray-300">›</span>
+        </Link>
       </div>
 
       {/* Sign out */}

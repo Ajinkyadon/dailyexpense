@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
   const type = searchParams.get("type");
   const limit = parseInt(searchParams.get("limit") || "50");
 
-  const where: Record<string, unknown> = { userId: session.user.id };
+  const where: Record<string, unknown> = { userId: session.user.id, deletedAt: null };
 
   if (month && year) {
     const start = new Date(parseInt(year), parseInt(month) - 1, 1);

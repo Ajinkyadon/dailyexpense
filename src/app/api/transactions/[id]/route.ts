@@ -39,10 +39,13 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   const { id } = await params;
 
   const existing = await prisma.transaction.findFirst({
-    where: { id, userId: session.user.id },
+    where: { id, userId: session.user.id, deletedAt: null },
   });
   if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  await prisma.transaction.delete({ where: { id } });
+  await prisma.transaction.update({
+    where: { id },
+    data: { deletedAt: new Date() },
+  });
   return NextResponse.json({ success: true });
 }

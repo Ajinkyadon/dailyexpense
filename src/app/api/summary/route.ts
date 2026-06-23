@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   const end = new Date(year, month, 0, 23, 59, 59);
 
   const transactions = await prisma.transaction.findMany({
-    where: { userId: session.user.id, date: { gte: start, lte: end } },
+    where: { userId: session.user.id, date: { gte: start, lte: end }, deletedAt: null },
     include: { category: true },
   });
 
